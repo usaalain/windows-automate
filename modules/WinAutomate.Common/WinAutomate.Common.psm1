@@ -227,11 +227,118 @@ function Export-WinAutomateReport {
     }
 }
 
+function Show-WinAutomateGui {
+    <#
+    .SYNOPSIS
+        Displays a simple Windows Forms launcher for the repository actions.
+    #>
+    [CmdletBinding()]
+    param()
+
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+
+    $repoRoot = Get-WinAutomateRepoRoot
+    $scriptsDir = Join-Path $repoRoot 'scripts'
+
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = 'windows-automate'
+    $form.Size = New-Object System.Drawing.Size(470, 280)
+    $form.StartPosition = 'CenterScreen'
+    $form.FormBorderStyle = 'FixedSingle'
+    $form.MaximizeBox = $false
+    $form.MinimizeBox = $false
+
+    $label = New-Object System.Windows.Forms.Label
+    $label.Location = New-Object System.Drawing.Point(20, 20)
+    $label.Size = New-Object System.Drawing.Size(180, 20)
+    $label.Text = 'Select an action:'
+    $form.Controls.Add($label)
+
+    $actionCombo = New-Object System.Windows.Forms.ComboBox
+    $actionCombo.Location = New-Object System.Drawing.Point(20, 45)
+    $actionCombo.Size = New-Object System.Drawing.Size(220, 24)
+    $actionCombo.DropDownStyle = 'DropDownList'
+    $actionCombo.Items.AddRange(@('Inventory', 'Disk report', 'Temp cleanup'))
+    $actionCombo.SelectedIndex = 0
+    $form.Controls.Add($actionCombo)
+
+    $outputLabel = New-Object System.Windows.Forms.Label
+    $outputLabel.Location = New-Object System.Drawing.Point(20, 90)
+    $outputLabel.Size = New-Object System.Drawing.Size(200, 20)
+    $outputLabel.Text = 'Optional output path:'
+    $form.Controls.Add($outputLabel)
+
+    $outputText = New-Object System.Windows.Forms.TextBox
+    $outputText.Location = New-Object System.Drawing.Point(20, 115)
+    $outputText.Size = New-Object System.Drawing.Size(300, 24)
+    $outputText.Text = ''
+    $form.Controls.Add($outputText)
+
+    $buttonRun = New-Object System.Windows.Forms.Button
+    $buttonRun.Location = New-Object System.Drawing.Point(20, 160)
+    $buttonRun.Size = New-Object System.Drawing.Size(110, 30)
+    $buttonRun.Text = 'Run'
+    $buttonRun.Add_Click({
+        $selection = $actionCombo.SelectedItem
+        $scriptPath = $null
+        $scriptParams = @{}
+
+        if ($outputText.Text) {
+            $scriptParams['OutputPath'] = $outputText.Text
+        }
+
+        switch ($selection) {
+            'Inventory' {
+                $scriptPath = Join-Path $scriptsDir 'Get-MachineInventory.ps1'
+            }
+            'Disk report' {
+                $scriptPath = Join-Path $scriptsDir 'Get-DiskSpaceReport.ps1'
+            }
+            'Temp cleanup' {
+                $scriptPath = Join-Path $scriptsDir 'Clear-TempFiles.ps1'
+            }
+        }
+
+        if ($scriptPath) {
+            & $scriptPath @scriptParams
+        }
+    })
+    $form.Controls.Add($buttonRun)
+
+    $buttonOutput = New-Object System.Windows.Forms.Button
+    $buttonOutput.Location = New-Object System.Drawing.Point(145, 160)
+    $buttonOutput.Size = New-Object System.Drawing.Size(120, 30)
+    $buttonOutput.Text = 'Open output folder'
+    $buttonOutput.Add_Click({
+        $outputDir = Join-Path $repoRoot 'output'
+        if (-not (Test-Path -LiteralPath $outputDir)) {
+            New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+        }
+        Start-Process $outputDir
+    })
+    $form.Controls.Add($buttonOutput)
+
+    $buttonClose = New-Object System.Windows.Forms.Button
+    $buttonClose.Location = New-Object System.Drawing.Point(280, 160)
+    $buttonClose.Size = New-Object System.Drawing.Size(90, 30)
+    $buttonClose.Text = 'Close'
+    $buttonClose.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
+    $form.Controls.Add($buttonClose)
+
+    $form.AcceptButton = $buttonRun
+    $form.CancelButton = $buttonClose
+
+    [void]$form.ShowDialog()
+    return $form
+}
+
 Export-ModuleMember -Function @(
     'ConvertTo-ByteSize',
     'Export-WinAutomateReport',
     'Get-WinAutomateConfig',
     'Get-WinAutomateRepoRoot',
+    'Show-WinAutomateGui',
     'Test-ElevatedSession',
     'Write-WinAutomateLog'
 )

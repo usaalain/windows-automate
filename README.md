@@ -21,6 +21,10 @@ Optional:
 
 ```text
 windows-automate/
+├── windows-automate.ps1             # Root-level executable launcher
+├── windows-automate.cmd             # Windows wrapper for the launcher
+├── windows-automate-gui.ps1         # PowerShell GUI launcher
+├── windows-automate-gui.cmd         # Windows wrapper for the GUI launcher
 ├── scripts/                         # Runnable automation (start here)
 │   ├── Get-MachineInventory.ps1
 │   ├── Get-DiskSpaceReport.ps1
@@ -78,6 +82,37 @@ Get-Help .\scripts\Get-MachineInventory.ps1 -Full
 .\scripts\Clear-TempFiles.ps1 -Force           # delete eligible files
 ```
 
+### Repository executable
+
+You can run the repo from a single entry point without navigating into `scripts/`:
+
+```powershell
+.\windows-automate.ps1 -Action list
+.\windows-automate.ps1 -Action inventory -OutputPath .\output\inventory.json
+.\windows-automate.ps1 -Action disk -FailOnWarning
+.\windows-automate.ps1 -Action temp -Force
+```
+
+Or from a Command Prompt:
+
+```cmd
+windows-automate.cmd -Action inventory -OutputPath .\output\inventory.json
+```
+
+### GUI launcher
+
+There is also a simple Windows Forms launcher for the common automation tasks:
+
+```powershell
+.\windows-automate-gui.ps1
+```
+
+```cmd
+windows-automate-gui.cmd
+```
+
+The GUI allows you to choose an action (inventory, disk report, or temp cleanup), optionally set an output path, and open the output folder.
+
 ### Execution policy
 
 If Windows blocks `.ps1` files:
@@ -132,6 +167,7 @@ Deletes files older than N days from temp folders. **Preview is the default** �
 - `ConvertTo-ByteSize` — human-readable sizes (invariant culture)
 - `Get-WinAutomateConfig` / `Get-WinAutomateRepoRoot`
 - `Export-WinAutomateReport` — CSV, JSON, or HTML from the file extension
+- `Show-WinAutomateGui` — simple Windows Forms launcher for the repo actions
 - `Test-ElevatedSession`
 - `Write-WinAutomateLog`
 

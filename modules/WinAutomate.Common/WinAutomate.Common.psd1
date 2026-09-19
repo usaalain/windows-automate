@@ -13,6 +13,7 @@
         'Export-WinAutomateReport',
         'Get-WinAutomateConfig',
         'Get-WinAutomateRepoRoot',
+        'Show-WinAutomateGui',
         'Test-ElevatedSession',
         'Write-WinAutomateLog'
     )

@@ -33,6 +33,14 @@ Describe 'ConvertTo-ByteSize' {
     }
 }
 
+Describe 'Get-WinAutomateRepoRoot' {
+    It 'resolves the repository root from the module directory' {
+        $root = Get-WinAutomateRepoRoot
+        $root | Should -Be (Split-Path $PSScriptRoot -Parent)
+        (Join-Path $root 'config') | Should -Exist
+    }
+}
+
 Describe 'Get-WinAutomateConfig' {
     It 'loads the example config when no local settings.json exists' {
         $config = Get-WinAutomateConfig
@@ -44,6 +52,80 @@ Describe 'Get-WinAutomateConfig' {
         $example = Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'config') 'settings.example.json'
         $config = Get-WinAutomateConfig -Path $example
         $config.defaultOutputDirectory | Should -Be 'output'
+    }
+
+    It 'throws when the requested config path does not exist' {
+        $missing = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString() + '.json')
+        { Get-WinAutomateConfig -Path $missing } | Should -Throw
+    }
+}
+
+Describe 'Write-WinAutomateLog' {
+    It 'creates the log directory and writes a message to the file' {
+        $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('winautomate-log-' + [System.Guid]::NewGuid())
+        $logPath = Join-Path $tempRoot 'nested\app.log'
+
+        Write-WinAutomateLog -Message 'hello from log test' -Level INFO -LogPath $logPath
+
+        $logPath | Should -Exist
+        (Get-Content -LiteralPath $logPath -Raw) | Should -Match 'hello from log test'
+
+        Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Describe 'Export-WinAutomateReport' {
+    BeforeEach {
+        $script:tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('winautomate-report-' + [System.Guid]::NewGuid())
+        New-Item -ItemType Directory -Path $script:tempRoot -Force | Out-Null
+    }
+
+    AfterEach {
+        if (Test-Path -LiteralPath $script:tempRoot) {
+            Remove-Item -LiteralPath $script:tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'exports CSV using the extension when no format is supplied' {
+        $reportPath = Join-Path $script:tempRoot 'summary.csv'
+        $items = @(
+            [pscustomobject]@{ Name = 'alpha'; Value = 10 },
+            [pscustomobject]@{ Name = 'beta'; Value = 20 }
+        )
+
+        $exported = $items | Export-WinAutomateReport -Path $reportPath
+
+        $exported.FullName | Should -Be $reportPath
+        $reportPath | Should -Exist
+        (Get-Content -LiteralPath $reportPath -Raw) | Should -Match 'Name.*Value'
+    }
+
+    It 'exports JSON when the format is explicit' {
+        $reportPath = Join-Path $script:tempRoot 'summary.json'
+        $items = @([pscustomobject]@{ Name = 'gamma'; Value = 30 })
+
+        $items | Export-WinAutomateReport -Path $reportPath -Format Json | Out-Null
+
+        $reportPath | Should -Exist
+        (Get-Content -LiteralPath $reportPath -Raw) | Should -Match '"Name"'
+        (Get-Content -LiteralPath $reportPath -Raw) | Should -Match 'gamma'
+    }
+
+    It 'exports HTML for html files' {
+        $reportPath = Join-Path $script:tempRoot 'summary.html'
+        $items = @([pscustomobject]@{ Name = 'delta'; Value = 40 })
+
+        $items | Export-WinAutomateReport -Path $reportPath -Format Html | Out-Null
+
+        $reportPath | Should -Exist
+        (Get-Content -LiteralPath $reportPath -Raw) | Should -Match '<html'
+        (Get-Content -LiteralPath $reportPath -Raw) | Should -Match 'delta'
+    }
+}
+
+Describe 'Show-WinAutomateGui' {
+    It 'is exported from the module' {
+        Get-Command Show-WinAutomateGui -ErrorAction Stop | Should -Not -BeNullOrEmpty
     }
 }
 
