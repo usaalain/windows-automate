@@ -1,0 +1,44 @@
+﻿{
+    "ComputerName":  "PY_LAURA",
+    "CollectedAt":  {
+                        "value":  "\/Date(1797932852257)\/",
+                        "DisplayHint":  2,
+                        "DateTime":  "Tuesday, December 22, 2026 1:47:32 AM"
+                    },
+    "Manufacturer":  "Dell Inc.",
+    "Model":  "XPS 15 9520",
+    "SerialNumber":  "BQV1JW3",
+    "DomainOrWorkgroup":  "WORKGROUP",
+    "OperatingSystem":  "Microsoft Windows 11 Pro",
+    "OSVersion":  "10.0.26300",
+    "OSBuild":  "26300",
+    "InstallDate":  "\/Date(1797437426000)\/",
+    "LastBootUpTime":  "\/Date(1797450474502)\/",
+    "Processor":  "12th Gen Intel(R) Core(TM) i5-12500H",
+    "LogicalProcessors":  16,
+    "TotalMemory":  "15.68 GB",
+    "MemoryModules":  2,
+    "PendingReboot":  "Yes",
+    "PowerShellVersion":  "5.1.26100.10248",
+    "PowerShellEdition":  "Desktop",
+    "Disks":  [
+                  {
+                      "DeviceID":  "C:",
+                      "FileSystem":  "NTFS",
+                      "Size":  "455.41 GB",
+                      "FreeSpace":  "245.47 GB",
+                      "PercentFree":  53.9
+                  }
+              ],
+    "NetworkAdapters":  [
+                            {
+                                "Description":  "Intel(R) Wi-Fi 6E AX211 160MHz",
+                                "MACAddress":  "70:D8:23:36:A3:8F",
+                                "DHCPEnabled":  true,
+                                "IPAddress":  "20.20.20.13, fe80::a3dd:369e:b960:c8b9, 2002:d1ed:5963:0:7442:3a0e:b93b:42fe, 2002:d1ed:5963:0:a44d:984c:ee48:3663"
+                            }
+                        ],
+    "Hotfixes":  [
+
+                 ]
+}
